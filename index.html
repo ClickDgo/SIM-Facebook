@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM FACEBOOK - Inteligencia Digital</title>
+    <link rel="icon" type="image/png" href="file:///C:/Users/Equipo/Downloads/VERSION DIGITAL PRINCIPAL CON LOGO DEL PRI.png">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+    <style>
+        :root {
+            --pri-red: #d32f2f;
+            --pri-green: #2e7d32;
+            --pri-dark: #1f2937;
+            --bg-light: #f3f4f6;
+            
+            /* Colores Semáforo */
+            --sem-green: #15803d;
+            --sem-yellow: #a16207;
+            --sem-red: #b91c1c;
+            --sem-green-bg: #f0fdf4;
+            --sem-yellow-bg: #fefce8;
+            --sem-red-bg: #fef2f2;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--pri-dark);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--pri-red);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            gap: 20px;
+        }
+        .header-text {
+            flex: 1;
+        }
+        h1 { color: var(--pri-red); margin: 0 0 5px 0; font-size: 28px; }
+        .autor {
+            color: #000000;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0 0 10px 0;
+        }
+        .header-container p { color: #555; font-size: 15px; margin: 0; }
+        .logo-pri {
+            max-height: 90px;
+            width: auto;
+            object-fit: contain;
+        }
+        .instructions {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        /* Contenedor de Carga CSV Estilizado */
+        .file-upload-wrapper {
+            width: 100%;
+            padding: 30px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .file-upload-wrapper:hover {
+            border-color: var(--pri-red);
+            background-color: #f1f5f9;
+        }
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+        .file-upload-text {
+            font-size: 15px;
+            color: #475569;
+            font-weight: 500;
+        }
+        .file-name-display {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--pri-green);
+            font-weight: bold;
+        }
+        
+        /* Botones */
+        button.btn-main {
+            background-color: var(--pri-red);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        button.btn-main:hover { background-color: #b91c1c; }
+
+        .error { color: #ef4444; font-weight: bold; margin-top: 15px; padding: 10px; background: #fef2f2; border-radius: 4px; display: none; }
+        
+        /* Filtro de Segmentación Mensual Superior */
+        .filter-section-top {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px 25px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .filter-section-top label {
+            font-weight: bold;
+            font-size: 15px;
+            color: var(--pri-dark);
+        }
+
+        /* Secciones de Bloques de Indicadores */
+        .category-title {
+            color: var(--pri-dark);
+            border-left: 5px solid var(--pri-red);
+            padding-left: 10px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        /* Tarjetas Dinámicas del Semáforo */
+        .stat-card {
+            background: #f8fafc;
+            border-top: 4px solid #64748b;
+            padding: 18px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+        .stat-card h4 { margin: 0 0 5px 0; font-size: 13.5px; color: #1e293b; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .stat-card h4 span { font-size: 10px; background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px; color: #475569; }
+        .stat-card .value { font-size: 28px; font-weight: bold; color: #0f172a; margin: 2px 0; display: flex; align-items: center; justify-content: space-between; }
+        
+        /* Clases de Semáforo Aplicadas Dinámicamente */
+        .stat-card.good { border-top-color: var(--sem-green); background-color: var(--sem-green-bg); }
+        .stat-card.regular { border-top-color: var(--sem-yellow); background-color: var(--sem-yellow-bg); }
+        .stat-card.bad { border-top-color: var(--sem-red); background-color: var(--sem-red-bg); }
+        
+        .traffic-light-badge {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        .good .traffic-light-badge { background: #dcfce7; color: var(--sem-green); }
+        .regular .traffic-light-badge { background: #fef9c3; color: var(--sem-yellow); }
+        .bad .traffic-light-badge { background: #fee2e2; color: var(--sem-red); }
+
+        .stat-card .box-info { font-size: 12px; color: #475569; background: rgba(255, 255, 255, 0.7); padding: 8px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.05); margin-top: 8px; }
+        .stat-card .box-info strong { color: #334155; display: block; margin-bottom: 2px; font-size: 10.5px; text-transform: uppercase; }
+        .stat-card .benchmark-range { font-size: 11px; font-style: italic; color: #64748b; margin-top: 4px; display: block; }
+
+        /* Sección de Gráfica e Interactividad */
+        .chart-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .chart-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .controls-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .chart-controls label { font-weight: bold; font-size: 14px; color: var(--pri-dark); }
+        .select-indicador {
+            padding: 8px 12px;
+            font-size: 14px; border-radius: 6px; border: 1px solid #cbd5e1;
+            background-color: white; outline: none; cursor: pointer; font-weight: 500;
+        }
+        .select-indicador:focus { border-color: var(--pri-red); }
+        
+        /* Caja de Información Dinámica */
+        .info-indicador-box {
+            width: 100%;
+            margin-top: 5px;
+            background-color: #f0f9ff;
+            border-left: 4px solid #0284c7;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 13.5px;
+            color: #0369a1;
+            box-sizing: border-box;
+        }
+        .info-indicador-box strong {
+            color: #0c4a6e;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        /* Switch Outliers */
+        .toggle-container { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1; transition: .3s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+            background-color: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--pri-red); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        .btn-reset-zoom {
+            position: absolute;
+            top: 20px; right: 20px; background: rgba(211, 47, 47, 0.9); color: white;
+            border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold;
+            cursor: pointer; display: none; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: background 0.2s;
+        }
+        .btn-reset-zoom:hover { background: #b91c1c; }
+        .canvas-container { position: relative; width: 100%; height: 380px; margin-top: 15px; }
+
+        /* Diseño de Tabla */
+        .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background-color: var(--pri-dark); color: white; padding: 12px 14px; }
+        td { padding: 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .rank { font-weight: bold; color: var(--pri-red); font-size: 18px; text-align: center; }
+        .icc-value { font-weight: bold; color: var(--pri-green); font-size: 16px; text-align: center; }
+        
+        .analisis-texto {
+            background-color: #f0fdf4;
+            border-left: 3px solid var(--pri-green); padding: 8px 12px;
+            margin-top: 8px; border-radius: 4px; font-size: 12.5px; color: #166534;
+        }
+        .badge { background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .fb-link-btn {
+            display: inline-block;
+            margin-top: 8px; background-color: #1877f2; color: white;
+            text-decoration: none; font-size: 11.5px; font-weight: bold; padding: 5px 10px; border-radius: 4px; transition: background 0.2s;
+        }
+        .fb-link-btn:hover { background-color: #135cb4; }
+
+        /* Estilos específicos para el contenedor de Markdown generado por la IA */
+        .reporte-ia-content h3 { color: var(--pri-red); margin-top: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
+        .reporte-ia-content h4 { color: var(--pri-dark); margin-top: 15px; margin-bottom: 5px; font-weight: bold;}
+        .reporte-ia-content ul, .reporte-ia-content ol { padding-left: 20px; margin: 8px 0; }
+        .reporte-ia-content li { margin-bottom: 4px; }
+        .reporte-ia-content p { margin: 8px 0; color: #334155; }
+        .reporte-ia-content strong { color: #0f172a; }
+        
+        /* Contenedor dinámico de la Tabla FODA generada por IA */
+        .foda-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .foda-table th { background-color: var(--pri-dark); color: white; padding: 10px; font-size: 14px; text-align: left; }
+        .foda-table td { width: 50%; padding: 15px; border: 1px solid #cbd5e1; vertical-align: top; }
+        .foda-fortalezas { background-color: #f0fdf4; color: #166534; border-left: 4px solid var(--sem-green) !important; }
+        .foda-oportunidades { background-color: #f0f9ff; color: #0369a1; border-left: 4px solid #0284c7 !important; }
+        .foda-debilidades { background-color: #fefce8; color: #a16207; border-left: 4px solid var(--sem-yellow) !important; }
+        .foda-amenazas { background-color: #fef2f2; color: #b91c1c; border-left: 4px solid var(--sem-red) !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-container">
+        <div class="header-text">
+            <h1>Sistema Inteligente de Métricas - FACEBOOK</h1>
+            <div class="autor">Elaborado por: Jesús Emmanuel Vázquez</div>
+            <p>Procesamiento automatizado con diagnóstico.</p>
+        </div>
+        <img class="logo-pri" src="logo-pri.png" alt="Logo PRI" onerror="this.style.display='none';">
+    </div>
+
+    <div class="instructions">
+        <strong>Instrucciones de uso:</strong>
+        <ol style="margin: 8px 0 0 0; padding-left: 20px; font-size: 16px; color: #4b5563;">
+            <li>Exporta tus estadísticas de publicaciones de Facebook directamente en formato <strong>.CSV</strong>.</li>
+            <li>Haz clic abajo para seleccionar el archivo.</li>
+            <li>Da clic en el botón <strong>"Calcular Diagnóstico e Indicadores"</strong> para procesar la información al instante.</li>
+        </ol>
+    </div>
+
+    <div class="file-upload-wrapper" onclick="document.getElementById('csvFileInput').click()">
+        <span class="file-upload-text" id="uploadLabel">📄 Haz clic aquí para seleccionar tu archivo</span>
+        <div class="file-name-display" id="fileNameDisplay"></div>
+        <input type="file" id="csvFileInput" accept=".csv" onchange="mostrarNombreArchivo(this)">
+    </div>
+
+    <button class="btn-main" onclick="analizarMetricas()">Calcular Diagnóstico e Indicadores</button>
+
+    <div id="errorMessage" class="error"></div>
+
+    <div id="resultadosSection" style="display: none;">
+        
+        <div class="filter-section-top">
+            <label for="selectMesFiltro">🎯 Segmentación de Análisis Temporal:</label>
+            <select id="selectMesFiltro" class="select-indicador" style="font-size: 15px; padding: 10px 15px; border-color: var(--pri-red);" onchange="cambiarFiltroMes()">
+                </select>
+        </div>
+
+        <h2>📊 Métricas Generales con Semaforización</h2>
+        <p style="font-size: 13px; color: #64748b; margin-top: -10px;">Los resultados globales se evalúan automáticamente contrastándolos con rangos establecidos en estudios analíticos de rendimiento en redes sociales:</p>
+        
+        <div id="contenedorBloquesMetricas"></div>
+
+        <h2>📈 Análisis Evolutivo y Tendencias de Rendimiento</h2>
+        <p style="font-size: 13px; color: #64748b; margin-top: -10px;">💡 <strong>Tip interactivo:</strong> Selecciona un rango arrastrando el mouse en horizontal para hacer zoom en un periodo específico.</p>
+        
+        <div class="chart-section">
+            <button id="resetZoomBtn" class="btn-reset-zoom" onclick="resetearZoomGrafico()">Restablecer Vista</button>
+            
+            <div class="chart-controls">
+                <div class="controls-left">
+                    <label for="selectIndicador">Selecciona Indicador Técnico:</label>
+                    <select id="selectIndicador" class="select-indicador" onchange="actualizarGraficaTendencia()">
+                        <optgroup label="1. Alcance y Visibilidad">
+                            <option value="tv">Tasa de Visualización (TV)</option>
+                            <option value="frecuencia">Frecuencia Promedio</option>
+                        </optgroup>
+                        <optgroup label="2. Engagement">
+                            <option value="err">Engagement Rate por Alcance (ERR %)</option>
+                            <option value="tr">Tasa de Reacciones (TR %)</option>
+                            <option value="tc">Tasa de Comentarios (TC %)</option>
+                            <option value="ts">Tasa de Compartidos (TS %)</option>
+                        </optgroup>
+                        <optgroup label="3. Clics">
+                            <option value="ctr">CTR General (% Clics)</option>
+                            <option value="tcv">Tasa Clics s/ Visualizaciones (TCV %)</option>
+                            <option value="tco">Tasa Clics Otro Tipo (TCO %)</option>
+                        </optgroup>
+                        <optgroup label="4. Consumo de Contenido">
+                            <option value="tcc">Tasa Consumo Contenido (TCC %)</option>
+                            <option value="ic">Intensidad de Consumo (IC %)</option>
+                        </optgroup>
+                        <optgroup label="5. Viralidad & Conversación">
+                            <option value="iv">Índice de Viralidad (IV %)</option>
+                            <option value="icv">Índice Conversacional (ICV %)</option>
+                        </optgroup>
+                        <optgroup label="6. Indicadores Compuestos (Recomendados para Estrategia)">
+                            <option value="iip">Índice Interacción Profunda (IIP %)</option>
+                            <option value="icc" selected>Índice Calidad del Contenido (ICC %)</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div id="infoIndicadorBox" class="info-indicador-box">
+                    <strong>💡 Definición Técnica:</strong> <span id="textDefinicion">Selecciona un indicador para ver su descripción.</span>
+                </div>
+
+                <label class="toggle-container">
+                    <div class="switch">
+                        <input type="checkbox" id="outlierSwitch" onchange="actualizarGraficaTendencia()">
+                        <span class="slider"></span>
+                    </div>
+                    <span>Remover Outliers (Método Estadístico IQR)</span>
+                </label>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+
+        <h2>🏆 Top 10 Diagnósticos Individuales (Criterio: Índice de Calidad - ICC)</h2>
+        <p>A continuación se listan las 10 publicaciones más efectivas del periodo seleccionado con su respectiva interpretación cualitativa automatizada:</p>
+        
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50px; text-align:center;">Pos.</th>
+                        <th style="width: 280px;">Publicación (Identificación)</th>
+                        <th style="text-align:center; width: 90px;">Fecha / Tipo</th>
+                        <th style="text-align:center; width: 90px;">ICC (%)</th>
+                        <th>Análisis Estructurado del Posteo</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaTop10"></tbody>
+            </table>
+        </div>
+    </div>
+    
+        
+</div>
+
+<script>
+let miGrafico = null;
+let basePublicacionesTotales = []; 
+let publicacionesFiltradasPorMes = []; 
+
+const NOMBRE_MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+function mostrarNombreArchivo(input) {
+    const display = document.getElementById('fileNameDisplay');
+    if(input.files && input.files[0]) {
+        display.innerText = "📁 Archivo cargado: " + input.files[0].name;
+    } else {
+        display.innerText = "";
+    }
+}
+
+function procesarYFormatearFecha(original) {
+    if (!original || original.trim() === "" || original === "N/D") return { texto: "N/D", claveMes: "N/D" };
+    let txt = original.trim();
+    let dateObj = null;
+
+    // Caso 1: Serial de fecha crudo de Excel
+    if (!isNaN(txt) && parseFloat(txt) > 40000) {
+        let excelDate = parseFloat(txt);
+        dateObj = new Date((excelDate - 25569) * 86400 * 1000);
+    } else {
+        // Caso 2: Cadenas de texto MM/DD/AAAA (Formato nativo de exportación de FB)
+        let partesSpace = txt.split(' ');
+        if (partesSpace.length > 0) {
+            let soloFecha = partesSpace[0];
+            let sep = soloFecha.includes('/') ? '/' : (soloFecha.includes('-') ? '-' : '');
+            if (sep !== '') {
+                let p = soloFecha.split(sep);
+                if (p.length === 3) {
+                    if (p[0].length === 4) { // AAAA/MM/DD
+                        dateObj = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+                    } else { 
+                        // REGLA DE REORDENAMIENTO EXCLUSIVA PARA EL REPORTE DE FACEBOOK (MM/DD/AAAA)
+                        let mes = parseInt(p[0], 10);
+                        let dia = parseInt(p[1], 10);
+                        let anio = parseInt(p[2], 10);
+                        if (anio < 100) anio += 2000; // Por si viene AA de dos dígitos
+                        
+                        // Si el primer bloque es mayor a 12 de forma obvia, es DD/MM/AAAA
+                        if (mes > 12) {
+                            dateObj = new Date(anio, dia - 1, mes);
+                        } else {
+                            // De lo contrario se procesa bajo el formato estándar de Facebook: MM/DD/AAAA
+                            dateObj = new Date(anio, mes - 1, dia);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (dateObj && !isNaN(dateObj.getTime())) {
+        let texto = dateObj.toLocaleDateString('es-MX', {day:'2-digit', month:'2-digit', year:'numeric'});
+        let claveMes = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+        return { texto, claveMes };
+    }
+
+    return { texto: txt, claveMes: "N/D" };
+}
+
+function limpiarNumero(val) {
+    if (!val) return 0;
+    let s = val.toString().replace(/[\"\$,\s]/g, '').trim();
+    let n = parseInt(s, 10);
+    return isNaN(n) ? 0 : n;
+}
+
+function evaluarMétrica(valor, tipo) {
+    let num = parseFloat(valor);
+    if (isNaN(num)) return { class: '', label: '', range: '' };
+
+    switch(tipo) {
+        case 'tv':
+        case 'frecuencia':
+            if (num >= 1.4) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 1.40x (Re-impacto Algorítmico Eficiente)' };
+            if (num >= 1.1) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 1.10x - 1.40x (Distribución Normal)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 1.10x (Impacto Único Restringido)' };
+        case 'err':
+            if (num >= 5.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 5.00% (Rival IQ Benchmark Líderes)' };
+            if (num >= 2.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 2.00% - 5.00% (Promedio General de Páginas)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 2.00% (Bajo Involucramiento de Cuenta)' };
+        case 'tr':
+            if (num >= 4.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 4.00% (Aceptación Rápida Destacada)' };
+            if (num >= 1.5) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 1.50% - 4.00% (Muro Común)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 1.50% (Poca Receptividad Emocional)' };
+        case 'tc':
+            if (num >= 0.8) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 0.80% (Alto Nivel de Involucramiento)' };
+            if (num >= 0.2) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 0.20% - 0.80% (Conversación Estándar)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 0.20% (Muestra Pasiva Sin Opinión)' };
+        case 'ts':
+            if (num >= 1.5) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 1.50% (Amplificación Orgánica Alta)' };
+            if (num >= 0.4) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 0.40% - 1.50% (Difusión Orgánica Media)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 0.40% (Contenido Altamente Estático)' };
+        case 'ctr':
+            if (num >= 8.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 8.00% (Alto Tráfico e Interés Técnico)' };
+            if (num >= 3.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 3.00% - 8.00% (Rendimiento Operativo Común)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 3.00% (Baja Captura de Clics)' };
+        case 'tcv':
+            if (num >= 6.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 6.00% (Efectividad de Conversión Visual)' };
+            if (num >= 2.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 2.00% - 6.00% (Atracción Normal)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 2.00% (Falta de Persuasión Técnico-Gráfica)' };
+        case 'tco':
+            if (num >= 40.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 40.00% (Alta Curiosidad e Inspección)' };
+            if (num >= 15.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 15.00% - 40.00% (Comportamiento Común)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 15.00% (Navegación Superficial)' };
+        case 'tcc':
+            if (num >= 6.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 6.00% (Lectura Pasiva Infográfica Eficiente)' };
+            if (num >= 2.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 2.00% - 6.00% (Consumo Silencioso Común)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 2.00% (Poca Retención o Apertura Multimedia)' };
+        case 'ic':
+            if (num >= 4.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 4.00% (Calidad de Diseño y Retención Alta)' };
+            if (num >= 1.5) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 1.50% - 4.00% (Frecuencia Estándar de Clic)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 1.50% (Diseño Gráfico Ignorado)' };
+        case 'iv':
+            if (num >= 20.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 20.00% (Contenido Altamente Viralizable)' };
+            if (num >= 7.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 7.00% - 20.00% (Equilibrio de Acciones)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 7.00% (Interacción Concentrada sin Réplica)' };
+        case 'icv':
+            if (num >= 15.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 15.00% (Alta Controversia o Debate Social)' };
+            if (num >= 5.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 5.00% - 15.00% (Interacción Común)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 5.00% (Aprobación Simple Pasiva)' };
+        case 'iip':
+            if (num >= 15.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 15.00% (Movilización Profunda de Militancia)' };
+            if (num >= 5.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 5.00% - 15.00% (Compromiso Estándar)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 5.00% (Baja Calidad de Esfuerzo en Cuenta)' };
+        case 'icc':
+            if (num >= 15.0) return { class: 'good', label: '🟢 Bueno', range: 'Ref: > 15.00% (Métrica Unificada SIM Sobresaliente)' };
+            if (num >= 5.0) return { class: 'regular', label: '🟡 Regular', range: 'Ref: 5.00% - 15.00% (Rendimiento Neto Promedio)' };
+            return { class: 'bad', label: '🔴 Malo', range: 'Ref: < 5.00% (Falta de Tracción Total)' };
+        default: return { class: '', label: '', range: '' };
+    }
+}
+
+function analizarMetricas() {
+    const fileInput = document.getElementById('csvFileInput');
+    const errorDiv = document.getElementById('errorMessage');
+    const resultadosSection = document.getElementById('resultadosSection');
+
+    errorDiv.style.display = "none";
+    resultadosSection.style.display = "none";
+    basePublicacionesTotales = [];
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+        showError("Por favor, selecciona o arrastra un archivo CSV válido.");
+        return;
+    }
+
+    const archivo = fileInput.files[0];
+    const lector = new FileReader();
+
+    lector.onload = function(e) {
+        const contenidoCSV = e.target.result;
+        const lineas = contenidoCSV.split(/\r?\n/);
+        if (lineas.length < 2) {
+            showError("El archivo seleccionado no contiene registros suficientes.");
+            return;
+        }
+
+        function parsearFilaCSV(textoLinea) {
+            let campos = [];
+            let campoActual = '';
+            let dentroDeComillas = false;
+            for (let i = 0; i < textoLinea.length; i++) {
+                let char = textoLinea[i];
+                if (char === '"') {
+                    dentroDeComillas = !dentroDeComillas;
+                } else if (char === ',' && !dentroDeComillas) {
+                    campos.push(campoActual);
+                    campoActual = '';
+                } else {
+                    campoActual += char;
+                }
+            }
+            campos.push(campoActual);
+            return campos;
+        }
+
+        const encabezados = parsearFilaCSV(lineas[0]).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+
+        // Mapeo de Columnas
+        const idxTitulo = encabezados.findIndex(h => h === 'título');
+        const idxFecha = encabezados.findIndex(h => h === 'hora de publicación');
+        const idxLink = encabezados.findIndex(h => h === 'enlace permanente');
+        const idxTipo = encabezados.findIndex(h => h === 'tipo de publicación');
+        const idxViews = encabezados.findIndex(h => h === 'visualizaciones');
+        const idxAlcance = encabezados.findIndex(h => h === 'alcance');
+        const idxReacciones = encabezados.findIndex(h => h === 'reacciones');
+        const idxComentarios = encabezados.findIndex(h => h === 'comentarios');
+        const idxCompartidos = encabezados.findIndex(h => h === 'veces que se compartió');
+        const idxClics = encabezados.findIndex(h => h === 'total de clics');
+        const idxClicsOtro = encabezados.findIndex(h => h === 'clics de otro tipo');
+        const idxPhotoClick = encabezados.findIndex(h => h === 'consumo de segmentación del público coincidente (photo click)');
+
+        if (idxAlcance === -1 || idxViews === -1) {
+            showError("Error Estructural: Asegúrate de que el CSV contenga las columnas solicitadas ('Alcance', 'Visualizaciones', etc.).");
+            return;
+        }
+
+        let mesesDetectados = new Set();
+
+        for (let i = 1; i < lineas.length; i++) {
+            if (lineas[i].trim() === "") continue;
+            let fila = parsearFilaCSV(lineas[i]);
+            
+            let titulo = idxTitulo !== -1 && fila[idxTitulo] ? fila[idxTitulo].replace(/^"|"$/g, '').trim() : "";
+            let fechaEstructurada = idxFecha !== -1 ? procesarYFormatearFecha(fila[idxFecha]) : { texto: "N/D", claveMes: "N/D" };
+            let link = idxLink !== -1 && fila[idxLink] ? fila[idxLink].trim().replace(/^"|"$/g, '') : "";
+            let tipo = idxTipo !== -1 && fila[idxTipo] ? fila[idxTipo].trim().replace(/^"|"$/g, '') : "Foto";
+            
+            let alcance = idxAlcance !== -1 ? limpiarNumero(fila[idxAlcance]) : 0;
+            let views = idxViews !== -1 ? limpiarNumero(fila[idxViews]) : 0;
+            let reacciones = idxReacciones !== -1 ? limpiarNumero(fila[idxReacciones]) : 0;
+            let comentarios = idxComentarios !== -1 ? limpiarNumero(fila[idxComentarios]) : 0;
+            let compartidos = idxCompartidos !== -1 ? limpiarNumero(fila[idxCompartidos]) : 0;
+            let clics = idxClics !== -1 ? limpiarNumero(fila[idxClics]) : 0;
+            let clicsOtro = idxClicsOtro !== -1 ? limpiarNumero(fila[idxClicsOtro]) : 0;
+            let photoClick = idxPhotoClick !== -1 ? limpiarNumero(fila[idxPhotoClick]) : 0;
+
+            if (alcance === 0) continue;
+            if (titulo === "") titulo = "Publicación multimedia (Sin descripción de texto)";
+
+            if(fechaEstructurada.claveMes !== "N/D") {
+                mesesDetectados.add(fechaEstructurada.claveMes);
+            }
+
+            const totalInteracciones = reacciones + comentarios + compartidos;
+
+            basePublicacionesTotales.push({
+                titulo, fecha: fechaEstructurada.texto, claveMes: fechaEstructurada.claveMes, link, tipo, alcance, views, reacciones, comentarios, compartidos, clics, clicsOtro, photoClick,
+                tv: views / alcance,
+                frecuencia: views / alcance,
+                err: (totalInteracciones / alcance) * 100,
+                tr: (reacciones / alcance) * 100,
+                tc: (comentarios / alcance) * 100,
+                ts: (compartidos / alcance) * 100,
+                ctr: (clics / alcance) * 100,
+                tcv: views > 0 ? (clics / views) * 100 : 0,
+                tco: clics > 0 ? (clicsOtro / clics) * 100 : 0,
+                tcc: (photoClick / alcance) * 100,
+                ic: views > 0 ? (photoClick / views) * 100 : 0,
+                iv: totalInteracciones > 0 ? (compartidos / totalInteracciones) * 100 : 0,
+                icv: reacciones > 0 ? (comentarios / reacciones) * 100 : 0,
+                iip: ((((1 * reacciones) + (3 * comentarios) + (5 * compartidos)) / alcance) * 100),
+                icc: (((totalInteracciones + photoClick) / alcance) * 100)
+            });
+        }
+
+        if (basePublicacionesTotales.length === 0) {
+            showError("No se encontraron registros procesables con un valor de Alcance válido.");
+            return;
+        }
+
+        // Armar el selector de meses dinámico
+        const selectMes = document.getElementById('selectMesFiltro');
+        selectMes.innerHTML = '<option value="GLOBAL">📊 Global (Todos los meses consolidados)</option>';
+        
+        let listaMesesOrdenada = Array.from(mesesDetectados).sort();
+        listaMesesOrdenada.forEach(clave => {
+            let [anio, mesNum] = clave.split('-');
+            let nombreMes = NOMBRE_MESES[parseInt(mesNum) - 1];
+            selectMes.innerHTML += `<option value="${clave}">📆 ${nombreMes} ${anio}</option>`;
+        });
+
+        resultadosSection.style.display = "block";
+        selectMes.value = "GLOBAL";
+        
+        calcularSegmentoAnalisis();
+        resultadosSection.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    lector.readAsText(archivo, 'UTF-8');
+}
+
+function cambiarFiltroMes() {
+    calcularSegmentoAnalisis();
+}
+
+function calcularSegmentoAnalisis() {
+    const mesSeleccionado = document.getElementById('selectMesFiltro').value;
+    const bloquesDiv = document.getElementById('contenedorBloquesMetricas');
+    const tablaTop10 = document.getElementById('tablaTop10');
+
+    tablaTop10.innerHTML = "";
+    bloquesDiv.innerHTML = "";
+
+    if (mesSeleccionado === "GLOBAL") {
+        publicacionesFiltradasPorMes = [...basePublicacionesTotales];
+    } else {
+        publicacionesFiltradasPorMes = basePublicacionesTotales.filter(p => p.claveMes === mesSeleccionado);
+    }
+
+    let tAlcance = 0, tViews = 0, tReacciones = 0, tComentarios = 0, tCompartidos = 0, tClics = 0, tClicsOtro = 0, tPhotoClick = 0;
+
+    publicacionesFiltradasPorMes.forEach(p => {
+        tAlcance += p.alcance;
+        tViews += p.views;
+        tReacciones += p.reacciones;
+        tComentarios += p.comentarios;
+        tCompartidos += p.compartidos;
+        tClics += p.clics;
+        tClicsOtro += p.clicsOtro;
+        tPhotoClick += p.photoClick;
+    });
+
+    const tInteracciones = tReacciones + tComentarios + tCompartidos;
+    const gTv = (tViews / tAlcance).toFixed(2);
+    const gFrecuencia = (tViews / tAlcance).toFixed(2);
+    const gErr = ((tInteracciones / tAlcance) * 100).toFixed(2);
+    const gTr = ((tReacciones / tAlcance) * 100).toFixed(2);
+    const gCampTC = ((tComentarios / tAlcance) * 100).toFixed(2);
+    const gTs = ((tCompartidos / tAlcance) * 100).toFixed(2);
+    const gCtr = ((tClics / tAlcance) * 100).toFixed(2);
+    const gTcv = tViews > 0 ? ((tClics / tViews) * 100).toFixed(2) : "0.00";
+    const gTco = tClics > 0 ? ((tClicsOtro / tClics) * 100).toFixed(2) : "0.00";
+    const gTcc = ((tPhotoClick / tAlcance) * 100).toFixed(2);
+    const gIc = tViews > 0 ? ((tPhotoClick / tViews) * 100).toFixed(2) : "0.00";
+    const gIv = tInteracciones > 0 ? ((tCompartidos / tInteracciones) * 100).toFixed(2) : "0.00";
+    const gIcv = tReacciones > 0 ? ((tComentarios / tReacciones) * 100).toFixed(2) : "0.00";
+    const gIip = ((((1 * tReacciones) + (3 * tComentarios) + (5 * tCompartidos)) / tAlcance) * 100).toFixed(2);
+    const gIcc = (((tInteracciones + tPhotoClick) / tAlcance) * 100).toFixed(2);
+
+    const evTv = evaluarMétrica(gTv, 'tv');
+    const evFreq = evaluarMétrica(gFrecuencia, 'frecuencia');
+    const evErr = evaluarMétrica(gErr, 'err');
+    const evTr = evaluarMétrica(gTr, 'tr');
+    const evTc = evaluarMétrica(gCampTC, 'tc');
+    const evTs = evaluarMétrica(gTs, 'ts');
+    const evCtr = evaluarMétrica(gCtr, 'ctr');
+    const evTcv = evaluarMétrica(gTcv, 'tcv');
+    const evTco = evaluarMétrica(gTco, 'tco');
+    const evTcc = evaluarMétrica(gTcc, 'tcc');
+    const evIc = evaluarMétrica(gIc, 'ic');
+    const evIv = evaluarMétrica(gIv, 'iv');
+    const evIcv = evaluarMétrica(gIcv, 'icv');
+    const evIip = evaluarMétrica(gIip, 'iip');
+    const evIcc = evaluarMétrica(gIcc, 'icc');
+
+    bloquesDiv.innerHTML = `
+    <div class="category-title">1. Indicadores de Alcance y Visibilidad</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evTv.class}">
+            <h4>Tasa de Visualización (TV) <span>Algorítmico</span></h4>
+            <div class="value">${gTv}x <span class="traffic-light-badge">${evTv.label}</span></div>
+            <span class="benchmark-range">${evTv.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Indica cuántas veces, en promedio, cada persona alcanzada vio el contenido. Permite evaluar si el mensaje logró permanecer en circulación y reforzar su recordación más allá de un único impacto.</div>
+        </div>
+
+        <div class="stat-card ${evFreq.class}">
+            <h4>Frecuencia Promedio <span>Distribución</span></h4>
+            <div class="value">${gFrecuencia}x <span class="traffic-light-badge">${evFreq.label}</span></div>
+            <span class="benchmark-range">${evFreq.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Mide el nivel de exposición repetida del mensaje. Ayuda a determinar si la audiencia tuvo suficientes contactos con el contenido para recordarlo y asociarlo con la narrativa de la campaña.</div>
+        </div>
+    </div>
+
+    <div class="category-title">2. Indicadores de Engagement</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evErr.class}">
+            <h4>Engagement Rate s/ Alcance (ERR) <span>Interacción Activa</span></h4>
+            <div class="value">${gErr}% <span class="traffic-light-badge">${evErr.label}</span></div>
+            <span class="benchmark-range">${evErr.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Muestra qué porcentaje de las personas alcanzadas decidió interactuar. Es el principal indicador para saber si el contenido generó interés real y participación, más allá de ser simplemente visto.</div>
+        </div>
+
+        <div class="stat-card ${evTr.class}">
+            <h4>Tasa de Reacciones (TR) <span>Aprobación</span></h4>
+            <div class="value">${gTr}% <span class="traffic-light-badge">${evTr.label}</span></div>
+            <span class="benchmark-range">${evTr.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Refleja la aceptación inmediata del contenido. Es útil para identificar qué mensajes generan simpatía, aprobación o conexión emocional de forma rápida.</div>
+        </div>
+
+        <div class="stat-card ${evTc.class}">
+            <h4>Tasa de Comentarios (TC) <span>Involucramiento</span></h4>
+            <div class="value">${gCampTC}% <span class="traffic-light-badge">${evTc.label}</span></div>
+            <span class="benchmark-range">${evTc.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Indica la capacidad del contenido para provocar conversación. Un valor alto sugiere que el tema despierta opiniones, genera debate o moviliza a la audiencia a expresarse.</div>
+        </div>
+
+        <div class="stat-card ${evTs.class}">
+            <h4>Tasa de Compartidos (TS) <span>Amplificación</span></h4>
+            <div class="value">${gTs}% <span class="traffic-light-badge">${evTs.label}</span></div>
+            <span class="benchmark-range">${evTs.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Mide la disposición de la audiencia a difundir el mensaje entre sus propios contactos. Es uno de los mejores indicadores de alcance orgánico y potencial de expansión.</div>
+        </div>
+    </div>
+
+    <div class="category-title">3. Indicadores de Clics</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evCtr.class}">
+            <h4>CTR General <span>Interés Digital</span></h4>
+            <div class="value">${gCtr}% <span class="traffic-light-badge">${evCtr.label}</span></div>
+            <span class="benchmark-range">${evCtr.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Evalúa la capacidad del contenido para captar atención y motivar una acción adicional. Permite saber si el mensaje logra detener el desplazamiento rápido del usuario y despertar interés.</div>
+        </div>
+
+        <div class="stat-card ${evTcv.class}">
+            <h4>Tasa de Clics s/ Visualizaciones (TCV) <span>Persuasión</span></h4>
+            <div class="value">${gTcv}% <span class="traffic-light-badge">${evTcv.label}</span></div>
+            <span class="benchmark-range">${evTcv.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Mide qué tan efectivo resulta el contenido para generar curiosidad una vez visto. Ayuda a evaluar la fuerza del diseño, el titular o el llamado a la acción.</div>
+        </div>
+
+        <div class="stat-card ${evTco.class}">
+            <h4>Tasa de Clics Otro Tipo (TCO) <span>Curiosidad</span></h4>
+            <div class="value">${gTco}% <span class="traffic-light-badge">${evTco.label}</span></div>
+            <span class="benchmark-range">${evTco.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Refleja el interés de la audiencia por explorar más información relacionada con la publicación, como perfiles, hashtags o texto ampliado. Es una señal de curiosidad y atención al mensaje.</div>
+        </div>
+    </div>
+
+    <div class="category-title">4. Indicadores de Consumo de Contenido</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evTcc.class}">
+            <h4>Tasa de Consumo de Contenido (TCC) <span>Lectura Pasiva</span></h4>
+            <div class="value">${gTcc}% <span class="traffic-light-badge">${evTcc.label}</span></div>
+            <span class="benchmark-range">${evTcc.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Indica qué porcentaje de usuarios dedicó tiempo adicional a revisar fotos o elementos multimedia. Permite evaluar si el contenido invita a profundizar y no solo a pasar de largo.</div>
+        </div>
+
+        <div class="stat-card ${evIc.class}">
+            <h4>Intensidad de Consumo (IC) <span>Retención</span></h4>
+            <div class="value">${gIc}% <span class="traffic-light-badge">${evIc.label}</span></div>
+            <span class="benchmark-range">${evIc.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Mide el nivel de inspección del contenido visual. Ayuda a identificar si los materiales gráficos son lo suficientemente atractivos para retener la atención del usuario.</div>
+        </div>
+    </div>
+
+    <div class="category-title">5. Viralidad y Conversación</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evIv.class}">
+            <h4>Índice de Viralidad (IV) <span>Propagación</span></h4>
+            <div class="value">${gIv}% <span class="traffic-light-badge">${evIv.label}</span></div>
+            <span class="benchmark-range">${evIv.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Muestra qué proporción de las interacciones corresponde a compartidos. Permite identificar si el contenido tiene potencial para expandirse orgánicamente más allá de la audiencia inicial.</div>
+        </div>
+
+        <div class="stat-card ${evIcv.class}">
+            <h4>Índice Conversacional (ICV) <span>Debate</span></h4>
+            <div class="value">${gIcv}% <span class="traffic-light-badge">${evIcv.label}</span></div>
+            <span class="benchmark-range">${evIcv.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Evalúa el peso de la conversación dentro de las interacciones. Sirve para distinguir contenidos que generan discusión y participación activa de aquellos que solo reciben reacciones rápidas.</div>
+        </div>
+    </div>
+
+    <div class="category-title" style="border-left-color: var(--pri-green);">6. Indicadores Compuestos (Recomendados para Estrategia)</div>
+    <div class="stats-grid">
+        <div class="stat-card ${evIip.class}">
+            <h4>Índice de Interacción Profunda (IIP) <span>Ponderación Política</span></h4>
+            <div class="value">${gIip}% <span class="traffic-light-badge">${evIip.label}</span></div>
+            <span class="benchmark-range">${evIip.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Resume la calidad del compromiso de la audiencia ponderando más las acciones que requieren mayor involucramiento. Ayuda a identificar contenidos con verdadero impacto político o comunitario.</div>
+        </div>
+
+        <div class="stat-card ${evIcc.class}">
+            <h4>Índice de Calidad del Contenido (ICC) <span>Métrica Unificada Global</span></h4>
+            <div class="value">${gIcc}% <span class="traffic-light-badge">${evIcc.label}</span></div>
+            <span class="benchmark-range">${evIcc.range}</span>
+            <div class="box-info"><strong>📋 Interpretación y Utilidad</strong>Integra en una sola métrica el desempeño general del contenido, considerando interacción y consumo. Es útil para comparar publicaciones y detectar cuáles generan mejores resultados de manera integral.</div>
+        </div>
+    </div>
+`;
+
+    let top10Periodo = [...publicacionesFiltradasPorMes];
+    top10Periodo.sort((a, b) => b.icc - a.icc);
+    top10Periodo.slice(0, 10).forEach((post, index) => {
+        let diag = "";
+        if (post.photoClick > (post.reacciones + post.comentarios) * 2) {
+            diag = "Este post destaca drásticamente por su nivel de Consumo Visual Pasivo. Las interacciones en el muro fueron discretas, pero el público abrió, expandió o amplió la imagen masivamente (Photo Clicks). Indica un interés de lectura profundo y personal.";
+        } else if (post.iv > 25) {
+            diag = "Publicación con un alto Fenómeno de Viralidad. Un porcentaje muy elevado de sus interacciones totales corresponde a veces compartido. El contenido posee un valor de utilidad social o una carga ideológica tan fuerte que la militancia decidió replicarlo.";
+        } else if (post.icv > 20) {
+            diag = "Este posteo actuó como un Detonador Conversacional. Registra una proporción de comentarios inusualmente alta frente a las reacciones. Logró romper la barrera del clic rápido para generar debate de opinión pública en el muro.";
+        } else if (post.icc > 15 && post.err < 3) {
+            diag = "Rendimiento Híbrido Silencioso. Aunque la tasa de interacción pública visible es baja, sus Photo Clicks masivos rescatan el indicador global. Contenido consumido detalladamente en privado.";
+        } else if (post.icc > 15) {
+            diag = "Rendimiento Premium Integral Balanceado. Registra un arrastre homogéneo y sobresaliente tanto en volumen de clics de interacción pública como en visualización multimedia pasiva. Caso de éxito óptimo.";
+        } else if (post.icc >= 5) {
+            diag = "Estabilidad Operativa Estándar. Mantiene niveles comunes de atracción dentro de la cuenta sin comportamientos atípicos. Cumple con la cuota de comunicación de mantenimiento ordinario.";
+        } else {
+            diag = "Tracción Insuficiente. El posteo se encuentra muy por debajo del rendimiento medio general de la cuenta. Requiere revisión técnica de diseño gráfico o reestructuración urgente de la narrativa del copy.";
+        }
+
+        let tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="rank">${index + 1}</td>
+            <td>
+                <strong style="color:#1e293b; font-size:13.5px;">${post.titulo}</strong>
+                ${post.link ? `<br><a class="fb-link-btn" href="${post.link}" target="_blank">🔗 Ver Posteo Original en FB</a>` : ''}
+            </td>
+            <td style="text-align:center; font-size:12px;"><strong>${post.fecha}</strong><br><span class="badge">${post.tipo}</span></td>
+            <td class="icc-value">${post.icc.toFixed(2)}%</td>
+            <td>
+                <div style="font-size: 12px; color: #475569;">
+                    <strong>Alcance:</strong> ${post.alcance.toLocaleString()} | <strong>ERR:</strong> ${post.err.toFixed(2)}% | <strong>Photo Clicks:</strong> ${post.photoClick.toLocaleString()}
+                </div>
+                <div class="analisis-texto">💡 <strong>Diagnóstico de la Herramienta:</strong> ${diag}</div>
+            </td>
+        `;
+        tablaTop10.appendChild(tr);
+    });
+
+    document.getElementById('selectIndicador').value = 'icc';
+    document.getElementById('outlierSwitch').checked = false;
+    
+    actualizarGraficaTendencia();
+}
+
+function filtrarOutliersIQR(datos, propiedad) {
+    if (datos.length < 4) return datos;
+    let valores = datos.map(item => item[propiedad]).sort((a, b) => a - b);
+    let q1 = valores[Math.floor(valores.length * 0.25)];
+    let q3 = valores[Math.floor(valores.length * 0.75)];
+    let iqr = q3 - q1;
+    let limiteInferior = q1 - (1.5 * iqr);
+    let limiteSuperior = q3 + (1.5 * iqr);
+    return datos.filter(item => item[propiedad] >= limiteInferior && item[propiedad] <= limiteSuperior);
+}
+
+function actualizarGraficaTendencia() {
+    const ctx = document.getElementById('trendsChart').getContext('2d');
+    const indicadorSeleccionado = document.getElementById('selectIndicador').value;
+    const removerOutliers = document.getElementById('outlierSwitch').checked;
+
+    let selector = document.getElementById('selectIndicador');
+    let nombreIndicador = selector.options[selector.selectedIndex].text;
+
+const definiciones = {
+    'tv': 'Tasa de Visualización (TV): Indica cuántas veces, en promedio, cada persona alcanzada vio el contenido. Permite evaluar si el mensaje logró permanecer en circulación y reforzar su recordación más allá de un único impacto.',
+
+    'frecuencia': 'Frecuencia Promedio: Mide el nivel de exposición repetida del mensaje. Ayuda a determinar si la audiencia tuvo suficientes contactos con el contenido para recordarlo y asociarlo con la narrativa de la campaña.',
+
+    'err': 'Engagement Rate por Alcance (ERR): Muestra qué porcentaje de las personas alcanzadas decidió interactuar. Es el principal indicador para saber si el contenido generó interés real y participación, más allá de ser simplemente visto.',
+
+    'tr': 'Tasa de Reacciones (TR): Refleja la aceptación inmediata del contenido. Es útil para identificar qué mensajes generan simpatía, aprobación o conexión emocional de forma rápida.',
+
+    'tc': 'Tasa de Comentarios (TC): Indica la capacidad del contenido para provocar conversación. Un valor alto sugiere que el tema despierta opiniones, genera debate o moviliza a la audiencia a expresarse.',
+
+    'ts': 'Tasa de Compartidos (TS): Mide la disposición de la audiencia a difundir el mensaje entre sus propios contactos. Es uno de los mejores indicadores de alcance orgánico y potencial de expansión.',
+
+    'ctr': 'CTR General: Evalúa la capacidad del contenido para captar atención y motivar una acción adicional. Permite saber si el mensaje logra detener el desplazamiento rápido del usuario y despertar interés.',
+
+    'tcv': 'Tasa de Clics sobre Visualizaciones (TCV): Mide qué tan efectivo resulta el contenido para generar curiosidad una vez visto. Ayuda a evaluar la fuerza del diseño, el titular o el llamado a la acción.',
+
+    'tco': 'Tasa de Clics Otro Tipo (TCO): Refleja el interés de la audiencia por explorar más información relacionada con la publicación, como perfiles, hashtags o texto ampliado. Es una señal de curiosidad y atención al mensaje.',
+
+    'tcc': 'Tasa de Consumo de Contenido (TCC): Indica qué porcentaje de usuarios dedicó tiempo adicional a revisar fotos o elementos multimedia. Permite evaluar si el contenido invita a profundizar y no solo a pasar de largo.',
+
+    'ic': 'Intensidad de Consumo (IC): Mide el nivel de inspección del contenido visual. Ayuda a identificar si los materiales gráficos son lo suficientemente atractivos para retener la atención del usuario.',
+
+    'iv': 'Índice de Viralidad (IV): Muestra qué proporción de las interacciones corresponde a compartidos. Permite identificar si el contenido tiene potencial para expandirse orgánicamente más allá de la audiencia inicial.',
+
+    'icv': 'Índice Conversacional (ICV): Evalúa el peso de la conversación dentro de las interacciones. Sirve para distinguir contenidos que generan discusión y participación activa de aquellos que solo reciben reacciones rápidas.',
+
+    'iip': 'Índice de Interacción Profunda (IIP): Resume la calidad del compromiso de la audiencia ponderando más las acciones que requieren mayor involucramiento. Ayuda a identificar contenidos con verdadero impacto político o comunitario.',
+
+    'icc': 'Índice de Calidad del Contenido (ICC): Integra en una sola métrica el desempeño general del contenido, considerando interacción y consumo. Es útil para comparar publicaciones y detectar cuáles generan mejores resultados de manera integral.'
+};
+    if(definiciones[indicadorSeleccionado]) {
+        document.getElementById('textDefinicion').innerText = definiciones[indicadorSeleccionado];
+    }
+
+    let datosProcesados = [...publicacionesFiltradasPorMes].reverse();
+    if (removerOutliers) {
+        datosProcesados = filtrarOutliersIQR(datosProcesados, indicadorSeleccionado);
+    }
+
+    let labels = datosProcesados.map(item => item.fecha !== "N/D" ? item.fecha : "Post");
+    let data = datosProcesados.map(item => item[indicadorSeleccionado]);
+
+    let colorLinea = '#d32f2f';
+    let colorFondo = 'rgba(211, 47, 47, 0.05)';
+    if (indicadorSeleccionado === 'icc' || indicadorSeleccionado === 'iip') {
+        colorLinea = '#2e7d32';
+        colorFondo = 'rgba(46, 125, 50, 0.05)';
+    }
+
+    if (miGrafico) {
+        miGrafico.destroy();
+    }
+
+    document.getElementById('resetZoomBtn').style.display = 'none';
+
+    miGrafico = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: nombreIndicador, data: data, borderColor: colorLinea, backgroundColor: colorFondo,
+                borderWidth: 2.5, fill: true, tension: 0.15, pointRadius: 3.5, pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { font: { weight: 'bold', family: 'Segoe UI' } } },
+                zoom: {
+                    zoom: {
+                        drag: { enabled: true, backgroundColor: 'rgba(211, 47, 47, 0.15)', borderColor: 'rgba(211, 47, 47, 0.5)', borderWidth: 1 },
+                        mode: 'x', onZoomComplete: () => document.getElementById('resetZoomBtn').style.display = 'block'
+                    }
+                }
+            },
+            scales: { y: { beginAtZero: true, grid: { color: '#e2e8f0' } }, x: { grid: { display: false } } }
+        }
+    });
+}
+
+function resetearZoomGrafico() {
+    if (miGrafico) { miGrafico.resetZoom(); document.getElementById('resetZoomBtn').style.display = 'none'; }
+}
+
+function showError(msg) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.innerText = msg;
+    errorDiv.style.display = 'block';
+    errorDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+</script>
+</body>
+</html>
